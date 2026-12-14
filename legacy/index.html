@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a10">
+<title>枕月 · Pillow Moon</title>
+<meta name="description" content="枕月 —— 一座从黄昏到清晨的睡眠小庭院：识己、入眠、归夜。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a10'/%3E%3Ccircle cx='32' cy='28' r='14' fill='%23efe3c8'/%3E%3Ccircle cx='38' cy='24' r='12' fill='%230b0a10'/%3E%3Cpath d='M12 46h40' stroke='%23efe3c8' stroke-opacity='.45' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="home">
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ======= masthead ======= -->
+<header class="mast">
+  <a class="mark" href="#home" aria-label="枕月 · 回到此刻">
+    <span class="mark-zh">枕月</span>
+    <span class="mark-en">Pillow&nbsp;Moon</span>
+  </a>
+  <div class="clock" aria-live="off">
+    <span id="clockTime">--:--</span>
+    <span id="clockHour" class="clock-hour">夜</span>
+  </div>
+</header>
+
+<!-- ======= nav: four stations along the night ======= -->
+<nav class="stations" aria-label="主导航">
+  <a href="#home" data-nav="home"><i class="ph ph-new"></i><b>此刻</b><em>now</em></a>
+  <a href="#know" data-nav="know"><i class="ph ph-wax"></i><b>识己</b><em>know</em></a>
+  <a href="#drift" data-nav="drift"><i class="ph ph-full"></i><b>入眠</b><em>drift</em></a>
+  <a href="#reflect" data-nav="reflect"><i class="ph ph-wane"></i><b>归夜</b><em>reflect</em></a>
+</nav>
+
+<main id="stage">
+
+  <!-- ================= HOME ================= -->
+  <section class="view" id="view-home" data-view="home" aria-labelledby="homeTitle">
+    <div class="home-grid">
+      <div class="home-verse" aria-hidden="true">
+        <span>把白昼</span><span>轻轻折好</span><span>放在枕边</span>
+      </div>
+      <div class="home-main">
+        <p class="eyebrow" id="homeEyebrow">冬夜 · 十二月十三</p>
+        <h1 id="homeTitle" class="home-title"><span id="homeGreeting">夜深了</span></h1>
+        <p class="home-sub" id="homeSub">这里没有任务，只有一段慢下来的路。</p>
+
+        <div class="home-state" id="homeState"><!-- filled by JS --></div>
+
+        <ol class="ritual-path" aria-label="今夜的三段路">
+          <li><a href="#know">
+            <span class="rp-num">壹</span>
+            <span class="rp-zh">识己</span>
+            <span class="rp-en">know yourself</span>
+            <span class="rp-desc" id="rpKnow">六个问题，认出你的夜</span>
+          </a></li>
+          <li><a href="#drift">
+            <span class="rp-num">贰</span>
+            <span class="rp-zh">入眠</span>
+            <span class="rp-en">fall asleep</span>
+            <span class="rp-desc">声景 · 呼吸 · 定时</span>
+          </a></li>
+          <li><a href="#reflect">
+            <span class="rp-num">叁</span>
+            <span class="rp-zh">归夜</span>
+            <span class="rp-en">reflect</span>
+            <span class="rp-desc" id="rpReflect">为每一夜留一枚月亮</span>
+          </a></li>
+        </ol>
+      </div>
+      <aside class="home-week" aria-label="最近七夜">
+        <p class="micro">最近七夜</p>
+        <div class="week-moons" id="weekMoons"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= KNOW ================= -->
+  <section class="view" id="view-know" data-view="know" aria-label="识己 · 睡眠人格">
+    <!-- intro -->
+    <div class="know-pane" id="knowIntro">
+      <p class="eyebrow">壹 · 识己 <span class="en">know yourself</span></p>
+      <h2 class="big">每个人的夜，<br>形状都不同。</h2>
+      <p class="lede">六个问题，不评判，不打分。只是借一盏小灯，照一照你入睡前常走的那条路——然后为你备好今夜的声音与呼吸。</p>
+      <div class="actions">
+        <button class="btn btn-moon" id="quizStart"><span>开始</span><em>begin</em></button>
+        <button class="btn btn-ghost hidden" id="quizSeeResult">再看一眼我的结果</button>
+      </div>
+    </div>
+
+    <!-- question -->
+    <div class="know-pane hidden" id="knowQuiz">
+      <div class="quiz-head">
+        <button class="link-back" id="quizBack" aria-label="上一题">← 上一题</button>
+        <div class="quiz-progress" id="quizProgress" aria-hidden="true"></div>
+        <span class="micro" id="quizCount">1 / 6</span>
+      </div>
+      <h2 class="quiz-q" id="quizQ"></h2>
+      <p class="quiz-hint" id="quizHint"></p>
+      <div class="quiz-opts" id="quizOpts" role="radiogroup"></div>
+    </div>
+
+    <!-- reveal -->
+    <div class="know-pane hidden" id="knowResult">
+      <div class="reveal">
+        <div class="reveal-glyph" id="revealGlyph" aria-hidden="true">萤</div>
+        <div class="reveal-body">
+          <p class="eyebrow">你的夜之形 <span class="en" id="revealEn">the firefly</span></p>
+          <h2 class="big" id="revealName">思绪萤火</h2>
+          <p class="reveal-verse" id="revealVerse"></p>
+          <p class="lede" id="revealDesc"></p>
+
+          <div class="reveal-cols">
+            <div>
+              <h3 class="h-mini">你的夜里发生着什么</h3>
+              <ul class="dash" id="revealInsights"></ul>
+            </div>
+            <div>
+              <h3 class="h-mini">傍晚起，可以这样做</h3>
+              <ol class="steps" id="revealGuide"></ol>
+            </div>
+          </div>
+
+          <div class="prescription">
+            <div class="rx">
+              <span class="micro">为你调好的声景</span>
+              <b id="rxSound">檐下听雨</b>
+            </div>
+            <div class="rx">
+              <span class="micro">为你选的呼吸</span>
+              <b id="rxBreath">4·7·8 安神</b>
+            </div>
+            <button class="btn btn-moon" id="rxBegin"><span>进入今夜的仪式</span><em>begin the ritual</em></button>
+          </div>
+          <button class="link-quiet" id="quizRetake">重新测一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DRIFT ================= -->
+  <section class="view" id="view-drift" data-view="drift" aria-label="入眠 · 声景与呼吸">
+    <div class="drift-switch" role="tablist" aria-label="入眠模式">
+      <button role="tab" data-mode="sound" aria-selected="true">声景 <em>sound</em></button>
+      <button role="tab" data-mode="breath" aria-selected="false">呼吸 <em>breath</em></button>
+    </div>
+
+    <div class="drift-grid">
+      <!-- ---- sound ---- -->
+      <div class="drift-sound" id="driftSound">
+        <div class="drift-head">
+          <p class="eyebrow">贰 · 入眠 <span class="en">soundscape</span></p>
+          <h2 class="mid">调一池<span class="accent">夜声</span></h2>
+        </div>
+
+        <div class="presets" id="presets" aria-label="预设声景"></div>
+
+        <div class="mixer" id="mixer" aria-label="声音分层混音"></div>
+
+        <div class="transport">
+          <button class="play" id="playBtn" aria-label="播放">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="play-ring" cx="24" cy="24" r="22"/><path class="i-play" d="M19 15l14 9-14 9z"/><g class="i-pause"><rect x="17" y="15" width="4.5" height="18" rx="1.5"/><rect x="26.5" y="15" width="4.5" height="18" rx="1.5"/></g></svg>
+          </button>
+          <div class="master">
+            <span class="micro">整体音量</span>
+            <div class="hslider" id="masterVol" role="slider" tabindex="0" aria-label="整体音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i></i><b></b></div>
+          </div>
+          <div class="timer">
+            <span class="micro">睡眠定时 · <span id="timerState">未设定</span></span>
+            <div class="chips" id="timerChips">
+              <button data-min="0" class="on">不限</button>
+              <button data-min="15">15′</button>
+              <button data-min="30">30′</button>
+              <button data-min="45">45′</button>
+              <button data-min="60">60′</button>
+              <button data-min="90">90′</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- breath ---- -->
+      <div class="drift-breath" id="driftBreath">
+        <div class="breath-modes" id="breathModes" role="radiogroup" aria-label="呼吸节律"></div>
+        <div class="breath-stage" id="breathStage">
+          <svg class="breath-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="br-track" cx="100" cy="100" r="96"/>
+            <circle class="br-prog" id="brProg" cx="100" cy="100" r="96"/>
+          </svg>
+          <div class="breath-word" aria-live="polite">
+            <span id="breathWord">轻触月亮</span>
+            <small id="breathSub">开始一段呼吸</small>
+            <small class="breath-count" id="breathCount"></small>
+          </div>
+          <button class="breath-hit" id="breathToggle" aria-label="开始或暂停呼吸练习"></button>
+        </div>
+        <div class="breath-foot">
+          <div class="chips" id="breathLen" aria-label="练习时长">
+            <button data-min="3">3 分钟</button>
+            <button data-min="5" class="on">5 分钟</button>
+            <button data-min="10">10 分钟</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="breathTone" checked><span></span>呼吸音引导</label>
+        </div>
+        <p class="breath-desc" id="breathDesc"></p>
+      </div>
+    </div>
+
+    <div class="drift-end">
+      <button class="link-quiet" id="endNight">结束今夜，去合上它 →</button>
+    </div>
+  </section>
+
+  <!-- ================= REFLECT ================= -->
+  <section class="view" id="view-reflect" data-view="reflect" aria-label="归夜 · 睡眠手记">
+    <div class="reflect-grid">
+      <div class="cal-wrap">
+        <div class="cal-head">
+          <div>
+            <p class="eyebrow">叁 · 归夜 <span class="en">night journal</span></p>
+            <h2 class="mid" id="calTitle">十二月</h2>
+          </div>
+          <div class="cal-nav">
+            <button id="calPrev" aria-label="上个月">‹</button>
+            <button id="calToday">今</button>
+            <button id="calNext" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="cal-dow" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal-grid" id="calGrid" role="grid"></div>
+        <p class="micro cal-legend">月亮越满，那一夜睡得越好 · 点选一天，写下它</p>
+      </div>
+
+      <div class="log-wrap">
+        <form class="log" id="logForm" autocomplete="off">
+          <p class="eyebrow" id="logDateLabel">十二月十二日的夜</p>
+          <h3 class="log-title" id="logTitle">这一夜，怎么样？</h3>
+
+          <div class="log-times">
+            <label><span class="micro">躺下</span><input type="time" id="logBed" value="23:30" required></label>
+            <span class="log-arrow" aria-hidden="true">⟶</span>
+            <label><span class="micro">醒来</span><input type="time" id="logWake" value="07:00" required></label>
+            <div class="log-dur"><span class="micro">共</span><b id="logDur">7时30分</b></div>
+          </div>
+
+          <div class="log-q">
+            <span class="micro">睡眠的满盈</span>
+            <div class="moon-rate" id="logQuality" role="radiogroup" aria-label="睡眠质量"></div>
+            <span class="moon-rate-label" id="logQualityLabel">尚好</span>
+          </div>
+
+          <div class="log-q">
+            <span class="micro">醒来时的心绪</span>
+            <div class="tags" id="logMood"></div>
+          </div>
+
+          <label class="log-note">
+            <span class="micro">一句话（可留白）</span>
+            <textarea id="logNote" rows="2" maxlength="140" placeholder="梦见了一片很慢的海……"></textarea>
+          </label>
+
+          <div class="log-actions">
+            <button type="submit" class="btn btn-moon" id="logSave"><span>收下这一夜</span><em>keep</em></button>
+            <button type="button" class="link-quiet hidden" id="logDelete">抹去</button>
+          </div>
+        </form>
+
+        <div class="trends" id="trends">
+          <div class="trend-head">
+            <p class="micro">最近十四夜的潮汐</p>
+          </div>
+          <svg class="tide" id="tideChart" viewBox="0 0 560 180" preserveAspectRatio="none" role="img" aria-label="最近十四夜睡眠时长曲线"></svg>
+          <div class="stats" id="stats"></div>
+          <p class="trend-words" id="trendWords"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSE ================= -->
+  <section class="view" id="view-close" data-view="close" aria-label="合上今夜">
+    <div class="close-wrap">
+      <p class="eyebrow">夜 · 已安放 <span class="en">night complete</span></p>
+      <h2 class="close-title"><span>今夜</span><span>已安放</span></h2>
+      <p class="close-verse" id="closeVerse">月亮替你守着窗。剩下的，交给睡眠。</p>
+      <dl class="close-sum" id="closeSum"></dl>
+      <div class="actions center">
+        <button class="btn btn-moon" id="lightsOut"><span>熄灯</span><em>lights out</em></button>
+        <a class="btn btn-ghost" href="#home">回到此刻</a>
+      </div>
+      <p class="micro close-note">明早醒来，去「归夜」为这一夜留一枚月亮。</p>
+    </div>
+  </section>
+</main>
+
+<!-- persistent tide bar (now playing) -->
+<div class="tidebar" id="tidebar" aria-label="正在播放">
+  <button class="tb-play" id="tbPlay" aria-label="暂停"><i></i></button>
+  <a class="tb-info" href="#drift">
+    <span class="tb-dots" id="tbDots"></span>
+    <span class="tb-name" id="tbName">夜声</span>
+  </a>
+  <span class="tb-timer" id="tbTimer"></span>
+</div>
+
+<!-- lights out veil -->
+<div class="veil" id="veil" role="dialog" aria-label="熄灯" aria-hidden="true">
+  <div class="veil-in">
+    <p class="veil-word">晚安</p>
+    <p class="veil-sub" id="veilSub">轻触任意处，回到灯下</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/breath.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

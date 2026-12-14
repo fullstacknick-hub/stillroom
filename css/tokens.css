@@ -1,0 +1,54 @@
+/* Stillroom — design tokens.
+   Architectural charcoal, unbleached paper, one sage accent. No violet anywhere. */
+:root {
+  color-scheme: dark;
+
+  /* ground */
+  --obsidian: #0D0F10;
+  --charcoal: #15181A;
+  --slate: #20262A;
+  --slate-2: #2A3135;
+  --slate-line: #2E363B;
+
+  /* paper */
+  --alabaster: #ECE7DD;   /* primary text, ~15:1 on obsidian */
+  --paper-2: #BEB8AD;     /* secondary, ~9:1 */
+  --paper-3: #8F8A82;     /* captions, min for small text, ~5:1 on charcoal */
+  --hair: rgba(236, 231, 221, .14);
+  --hair-strong: rgba(236, 231, 221, .26);
+
+  /* the one accent */
+  --sage: #8FA393;
+  --sage-hi: #A9BCAD;
+  --sage-lo: #4C5A50;
+  --sage-wash: rgba(143, 163, 147, .14);
+
+  /* used only when a timer is ending */
+  --clay: #C9A27E;
+
+  /* bedside dim */
+  --dim-ink: #6E4A3C;
+
+  /* type */
+  --sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --fs-display: clamp(2.7rem, 5.4vw, 5.6rem);
+  --fs-h2: clamp(1.9rem, 3.2vw, 3rem);
+  --fs-h3: clamp(1.15rem, 1.4vw, 1.35rem);
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+  --fs-micro: .75rem;
+
+  /* space + shape */
+  --gutter: clamp(20px, 4vw, 64px);
+  --top: 76px;
+  --radius: 2px;
+
+  /* motion */
+  --ease: cubic-bezier(.22, .61, .18, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --t-fast: 180ms;
+  --t-med: 420ms;
+  --t-slow: 900ms;
+}
